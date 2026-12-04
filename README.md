@@ -10,8 +10,7 @@ filament based on the actual E-axis consumption: it runs in a standby
 mode, can be started at any time and waits for a print; feeding happens
 only during printing and pause, in ticks once per second.
 
-> Not suitable for other Flashforge printers (AD5M/AD5M Pro) - they
-> have no IFS tower.
+> Not suitable for other Flashforge printer.
 
 Logic:
 - every 1 s the E position is read (`gcode_position[3]`), the delta is
