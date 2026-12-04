@@ -1,5 +1,10 @@
 # ad5x-ifs-assist installation guide (Flashforge AD5X, Z-Mod)
 
+> ⚠️ **BETA / UNTESTED.** This plugin has never been run on real
+> hardware. Install and use at your own risk. The author is not
+> responsible for any damage to your printer, ruined filament or any
+> other consequences. Russian version: [INSTALL-RU.md](INSTALL-RU.md).
+
 ## 1. Create the GitHub repository
 
 1. github.com -> "+" -> New repository: name `ad5x-ifs-assist`, Public,
