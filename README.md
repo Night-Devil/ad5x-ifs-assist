@@ -1,30 +1,36 @@
+**English version** | [Русская версия](README-RU.md)
+
+---
+
 # ad5x-ifs-assist
 
-Ассист-подача мягкого филамента (TPU) из башни IFS принтера
-**Flashforge AD5X** с прошивкой **Z-Mod**. Плагин подаёт филамент по
-фактическому расходу оси E: работает в дежурном режиме, запускается
-когда угодно и ждёт печать; подача происходит только во время печати
-и на паузе, тиками раз в 1 секунду.
+Assist feed for soft filament (TPU) from the IFS tower of the
+**Flashforge AD5X** running **Z-Mod** firmware. The plugin feeds
+filament based on the actual E-axis consumption: it runs in a standby
+mode, can be started at any time and waits for a print; feeding happens
+only during printing and pause, in ticks once per second.
 
-> Для других принтеров Flashforge не подходит
+> Not suitable for other Flashforge printers (AD5M/AD5M Pro) - they
+> have no IFS tower.
 
-
-Логика:
-- каждые 1 с читается позиция E (`gcode_position[3]`), дельта
-  накапливается в `deficit`;
-- когда накопленный расход достигает порога (`min`, по умолчанию 2 мм),
-  IFS вталкивает порцию (`IFS_F10`, до `max` 5 мм) со скоростью,
-  подобранной так, чтобы заморозка головы не превысила `tblock` (0.2 с);
-- ретракты гасят deficit (минус-баланс), `G92 E0` не считается откатом;
-- при занятом IFS (смена филамента) тик пропускается;
-- прижим канала `IFS_F24` - при старте, отжим `IFS_F39` - при
+Logic:
+- every 1 s the E position is read (`gcode_position[3]`), the delta is
+  accumulated in `deficit`;
+- when the accumulated consumption reaches the threshold (`min`,
+  2 mm by default), the IFS pushes a portion (`IFS_F10`, up to `max`
+  5 mm) at a speed chosen so the head freeze does not exceed
+  `tblock` (0.2 s);
+- retractions cancel deficit (negative balance), `G92 E0` is not
+  counted as a rollback;
+- when the IFS is busy (filament change), the tick is skipped;
+- channel clamp `IFS_F24` - on start, release `IFS_F39` - on
   `IFS_ASSIST_STOP`.
 
-## Установка
+## Installation
 
-Полная инструкция: [INSTALL.md](INSTALL.md)
+Full guide: [INSTALL.md](INSTALL.md) (Russian for now)
 
-1. В `mod_data/user.moonraker.conf` на принтере добавить в конец:
+1. Append to the end of `mod_data/user.moonraker.conf` on the printer:
 
 ```
 [update_manager ad5x-ifs-assist]
@@ -36,61 +42,62 @@ is_system_service: False
 primary_branch: main
 ```
 
-2. Перезагрузить принтер.
-3. В консоли: `ENABLE_PLUGIN name=ad5x-ifs-assist`
+2. Reboot the printer.
+3. In the console: `ENABLE_PLUGIN name=ad5x-ifs-assist`
 
-## Использование
+## Usage
 
-- `IFS_ASSIST_START` - запуск дежурного режима (прижимает канал F24);
-- `IFS_ASSIST_STOP` - остановка (отжим канала F39).
+- `IFS_ASSIST_START` - start standby mode (clamps the channel, F24);
+- `IFS_ASSIST_STOP` - stop (releases the channel, F39).
 
-### Связка со слайсером (рекомендуемый способ)
+### Slicer integration (recommended)
 
-Плагин не определяет материал сам - ассист запускается из профиля
-филамента TPU в OrcaSlicer: слайсер знает, в каком слоте TPU, и
-выполняет G-code филамента при каждом заходе на него.
+The plugin does not detect the material by itself - the assist is
+started from the TPU filament profile in OrcaSlicer: the slicer knows
+which slot holds TPU and runs the filament G-code on every entry to it.
 
-В OrcaSlicer открой профиль филамента TPU (Filament Settings) и впиши:
+In OrcaSlicer open the TPU filament profile (Filament Settings) and add:
 
 - Filament start G-code: `IFS_ASSIST_START`
 - Filament end G-code: `IFS_ASSIST_STOP`
 
-Больше в слайсере ничего менять не нужно: машинный стартовый и
-конечный G-code не трогать. При печати обычного пластика ассист не
-запускается вообще; при многоцветной печати стартует и останавливается
-автоматически при каждом входе/выходе на TPU-слот.
+Nothing else needs to be changed in the slicer: do not touch the
+machine start/end G-code. When printing regular plastic the assist
+never starts; in multi-color prints it starts and stops automatically
+on every entry to / exit from the TPU slot.
 
-Если печатаешь TPU не через IFS (катушка напрямую в экструдере) -
-выполни `IFS_ASSIST_STOP` перед такой печатью.
+If you print TPU NOT through the IFS (spool directly in the extruder) -
+run `IFS_ASSIST_STOP` before such a print.
 
-### Тюнинг переменных в `_IFS_ASSIST_VARS`
+### Tuning variables in `_IFS_ASSIST_VARS`
 
-- `min` - порог накопленного расхода до толчка (меньше = быстрее реакция);
-- `max` - максимум за один толчок;
-- `tblock` - допустимая заморозка головы;
-- `speed_min`/`speed_max` - пределы скорости подачи IFS;
-- `verbose` - 1 с сообщениями в консоли, 0 - тихий режим.
+- `min` - accumulated consumption threshold before a push
+  (lower = faster reaction);
+- `max` - maximum per single push;
+- `tblock` - allowed head freeze;
+- `speed_min`/`speed_max` - IFS feed speed limits;
+- `verbose` - 1 with console messages, 0 - silent.
 
-## Проверка перед реальной печатью
+## Checks before real printing
 
-1. Убедиться, что `IFS_F24`/`IFS_F39`/`IFS_F10` в вашей версии Z-Mod
-   принимают параметры `PRUTOK`, `LEN`, `SPEED`, `WAIT` (список макросов
-   виден в Fluidd/Mainsail).
-2. `IFS_ASSIST_START` в простое - канал прижмётся, в консоли появится
-   сообщение; тик молчит, пока печати нет.
-3. Короткая одноцветная печать TPU: толчки идут только во время печати
-   и на паузе, скорость не выше 1500 мм/мин, голова не дёргается.
-4. Печать с ретрактами: ошибок подачи быть не должно, deficit не растёт
-   в плюс во время откатов.
+1. Make sure `IFS_F24`/`IFS_F39`/`IFS_F10` in your Z-Mod version accept
+   the parameters `PRUTOK`, `LEN`, `SPEED`, `WAIT` (the macro list is
+   visible in Fluidd/Mainsail).
+2. `IFS_ASSIST_START` at idle - the channel clamps, a message appears
+   in the console; the tick stays silent while no print is running.
+3. Short single-color TPU print: pushes only during printing and pause,
+   speed not above 1500 mm/min, no head jerks.
+4. Print with retractions: no feed errors, deficit does not grow
+   positive during rollbacks.
 
-## Несовместимости
+## Incompatibilities
 
-Плагины смены цвета (Bambufy, lessWaste, Nopoop) переписывают ту же
-подачу IFS - использовать одновременно нельзя, выберите одно.
+Color-change plugins (Bambufy, lessWaste, Nopoop) rewrite the same IFS
+feed - using both at the same time is not possible, choose one.
 
-## Удаление
+## Uninstall
 
-1. В консоли: `DISABLE_PLUGIN name=ad5x-ifs-assist`
-2. Убрать секцию `[update_manager ad5x-ifs-assist]` из
+1. In the console: `DISABLE_PLUGIN name=ad5x-ifs-assist`
+2. Remove the `[update_manager ad5x-ifs-assist]` section from
    `mod_data/user.moonraker.conf`.
-3. Перезагрузить принтер.
+3. Reboot the printer.
