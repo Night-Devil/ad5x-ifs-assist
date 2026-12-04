@@ -1,23 +1,24 @@
-# Установка ad5x-ifs-assist (Flashforge AD5X, Z-Mod)
+# ad5x-ifs-assist installation guide (Flashforge AD5X, Z-Mod)
 
-## 1. Залить репозиторий на GitHub
+## 1. Create the GitHub repository
 
-1. github.com -> «+» -> New repository: имя `ad5x-ifs-assist`, Public,
-   галочку «Add a README» НЕ ставить -> Create.
-2. Add file -> Upload files -> перетащить все файлы плагина -> Commit.
-3. Кнопка Code -> Codespaces -> Create codespace -> в терминале:
+1. github.com -> "+" -> New repository: name `ad5x-ifs-assist`, Public,
+   do NOT check "Add a README" -> Create.
+2. Add file -> Upload files -> drag all plugin files -> Commit.
+3. Green Code button -> Codespaces -> Create codespace -> in the
+   terminal:
 
        chmod +x install.sh uninstall.sh update.sh
        git add -A && git commit -m "exec rights" && git push
 
-   Закрыть Codespace. Без этого шага Z-Mod не запустит установку
-   (Permission denied).
+   Close the Codespace. Without this step Z-Mod will not run the
+   installation (Permission denied).
 
-## 2. Настроить принтер
+## 2. Set up the printer
 
-1. Открой `mod_data/user.moonraker.conf` (Fluidd: настройки -> Config
-   Files, или по SSH).
-2. Допиши в конец:
+1. Open `mod_data/user.moonraker.conf` (Fluidd: settings -> Config
+   Files, or via SSH).
+2. Append to the end:
 
        [update_manager ad5x-ifs-assist]
        type: git_repo
@@ -27,59 +28,62 @@
        is_system_service: False
        primary_branch: main
 
-3. Перезагрузи принтер.
-4. В консоли: `ENABLE_PLUGIN name=ad5x-ifs-assist`
-5. Проверка: в списке макросов появились `IFS_ASSIST_START` и
+3. Reboot the printer.
+4. In the console: `ENABLE_PLUGIN name=ad5x-ifs-assist`
+5. Check: the macro list now contains `IFS_ASSIST_START` and
    `IFS_ASSIST_STOP`.
-6. Загрузи TPU в слот IFS штатным способом, запусти `IFS_ASSIST_START`
-   - канал прижмётся, в консоли появится сообщение. Готово.
+6. Load TPU into an IFS slot the normal way, then run
+   `IFS_ASSIST_START` - the channel clamps and a message appears in
+   the console. Done.
 
-В слайсере запускать ничего не нужно: плагин сам срабатывает при
-старте печати и сам останавливается после неё (см. раздел 3).
+Nothing needs to be started from the slicer: the plugin activates
+itself at print start and stops after the print (see section 3).
 
-## 3. Настройка слайсера (OrcaSlicer)
+## 3. Slicer setup (OrcaSlicer)
 
-Плагин от нарезки не зависит - менять машинный стартовый G-code и
-добавлять что-то ещё в слайсер не нужно. Обязательно только следующее:
+The plugin does not depend on slicing - do not change the machine
+start/end G-code and do not add anything else to the slicer.
+Required only:
 
-1. **Профиль филамента TPU** (слот IFS с TPU):
+1. **TPU filament profile** (the IFS slot holding TPU):
    - Filament start G-code: `IFS_ASSIST_START`
    - Filament end G-code: `IFS_ASSIST_STOP`
-   - температура 220-230 C (катушка Пластик НИТ: 215-235);
-   - скорость печати 20-40 мм/с, макс. объёмная скорость ~4 мм3/с;
-   - ретракт: 1-2 мм при 25-30 мм/с (direct drive; больше - слив TPU
-     в сопле и хуже работа ассиста).
+   - temperature 220-230 C;
+   - print speed 20-40 mm/s, max volumetric speed ~4 mm3/s;
+   - retraction: 1-2 mm at 25-30 mm/s (direct drive; more - TPU
+     oozes in the nozzle and the assist works worse).
 
-2. **Отправка на принтер**: галка «Use 3MF instead of G-code»
-   (Orca 2.5+ с Z-Mod 1.7.5+), протокол Klipper/Octo - иначе смена
-   цветов и работа IFS не заведутся.
+2. **Send to printer**: enable "Use 3MF instead of G-code"
+   (Orca 2.5+ with Z-Mod 1.7.5+), protocol Klipper/Octo - otherwise
+   color changes and the IFS will not work.
 
-3. **Выбор канала**: нужный слот IFS выбирается в Orca как обычный
-   филамент. Ассист работает с активным каналом принтера.
+3. **Slot selection**: pick the IFS slot in Orca as a regular
+   filament. The assist works with the printer's active channel.
 
-Если печатаешь НЕ через IFS (катушка напрямую в экструдере) - перед
-такой печатью выполни `IFS_ASSIST_STOP`, иначе канал будет прижат.
+If you print NOT through the IFS (spool directly in the extruder) -
+run `IFS_ASSIST_STOP` before such a print, otherwise the channel
+stays clamped.
 
-## 4. Проверка перед первой реальной печатью
+## 4. Checks before the first real print
 
-1. `IFS_ASSIST_START` в простое -> сообщение в консоли, тик молчит.
-2. Короткая одноцветная печать TPU -> толчки только во время печати,
-   голова не дёргается.
-3. Модель с ретрактами -> никаких ошибок подачи.
-4. Убедись, что макросы `IFS_F10`/`F24`/`F39` в твоей версии Z-Mod
-   принимают параметры `PRUTOK`, `LEN`, `SPEED`, `WAIT` (список
-   макросов и их параметры виден в Fluidd).
+1. `IFS_ASSIST_START` in idle -> console message, the tick is silent.
+2. Short single-color TPU print -> pushes only during printing, the
+   head does not stutter.
+3. A model with retractions -> no feed errors.
+4. Make sure the macros `IFS_F10`/`F24`/`F39` in your Z-Mod version
+   accept the parameters `PRUTOK`, `LEN`, `SPEED`, `WAIT` (the macro
+   list and their parameters are visible in Fluidd).
 
-## Проблемы
+## Troubleshooting
 
-| Симптом | Лечение |
+| Symptom | Fix |
 |---|---|
-| ENABLE_PLUGIN: не найден репозиторий | Репозиторий должен быть Public, URL без опечаток |
-| Permission denied при установке | Не выполнен шаг 3 из раздела 1 (chmod) |
-| Макросов нет | Проверь `[include ad5x_ifs_assist.cfg]` в printer.cfg, потом RESTART |
-| Конфликт с Bambufy/lessWaste/Nopoop | Плагины смены цвета и ассист несовместимы - выбери одно |
+| ENABLE_PLUGIN: repository not found | Repository must be Public, no typos in the URL |
+| Permission denied during install | Step 3 of section 1 (chmod) not done |
+| Macros missing | Check `[include ad5x_ifs_assist.cfg]` in printer.cfg, then RESTART |
+| Conflict with Bambufy/lessWaste/Nopoop | Color-change plugins and the assist are incompatible - pick one |
 
-## Удаление
+## Uninstall
 
-`DISABLE_PLUGIN name=ad5x-ifs-assist` -> убрать блок из
-`user.moonraker.conf` -> перезагрузить принтер.
+`DISABLE_PLUGIN name=ad5x-ifs-assist` -> remove the block from
+`user.moonraker.conf` -> reboot the printer.

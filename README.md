@@ -10,7 +10,8 @@ filament based on the actual E-axis consumption: it runs in a standby
 mode, can be started at any time and waits for a print; feeding happens
 only during printing and pause, in ticks once per second.
 
-> Not suitable for other Flashforge printer.
+> Not suitable for other Flashforge printers (AD5M/AD5M Pro) - they
+> have no IFS tower.
 
 Logic:
 - every 1 s the E position is read (`gcode_position[3]`), the delta is
@@ -27,7 +28,7 @@ Logic:
 
 ## Installation
 
-Full guide: [INSTALL.md](INSTALL.md) (Russian for now)
+Full guide: [INSTALL.md](INSTALL.md)
 
 1. Append to the end of `mod_data/user.moonraker.conf` on the printer:
 
@@ -82,21 +83,21 @@ run `IFS_ASSIST_STOP` before such a print.
 1. Make sure `IFS_F24`/`IFS_F39`/`IFS_F10` in your Z-Mod version accept
    the parameters `PRUTOK`, `LEN`, `SPEED`, `WAIT` (the macro list is
    visible in Fluidd/Mainsail).
-2. `IFS_ASSIST_START` at idle - the channel clamps, a message appears
-   in the console; the tick stays silent while no print is running.
+2. `IFS_ASSIST_START` in idle - the channel clamps, a message appears;
+   the tick stays silent while no print is running.
 3. Short single-color TPU print: pushes only during printing and pause,
-   speed not above 1500 mm/min, no head jerks.
-4. Print with retractions: no feed errors, deficit does not grow
-   positive during rollbacks.
+   speed not above 1500 mm/min, the head does not stutter.
+4. A print with retractions: no feed errors, deficit does not grow
+   positive during retracts.
 
 ## Incompatibilities
 
-Color-change plugins (Bambufy, lessWaste, Nopoop) rewrite the same IFS
-feed - using both at the same time is not possible, choose one.
+The color-change plugin (Bambufy, lessWaste, Nopoop) rewrites the same
+IFS feed - do not use them together, pick one.
 
 ## Uninstall
 
 1. In the console: `DISABLE_PLUGIN name=ad5x-ifs-assist`
-2. Remove the `[update_manager ad5x-ifs-assist]` section from
+2. Remove the `[update_manager ad5x-ifs-assist]` block from
    `mod_data/user.moonraker.conf`.
 3. Reboot the printer.

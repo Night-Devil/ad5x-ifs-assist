@@ -26,7 +26,7 @@
 
 ## Установка
 
-Полная инструкция: [INSTALL.md](INSTALL.md)
+Полная инструкция: [INSTALL-RU.md](INSTALL-RU.md)
 
 1. В `mod_data/user.moonraker.conf` на принтере добавить в конец:
 
@@ -89,7 +89,7 @@ primary_branch: main
 
 ## Несовместимости
 
-Плагины смены цвета (Bambufy, lessWaste, Nopoop) переписывают ту же
+Плагин смены цвета (Bambufy, lessWaste, Nopoop) переписывает ту же
 подачу IFS - использовать одновременно нельзя, выберите одно.
 
 ## Удаление
