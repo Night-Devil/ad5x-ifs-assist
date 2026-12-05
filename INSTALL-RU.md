@@ -6,20 +6,6 @@
 > филамента или любой другой ущерб.
 >
 > Английская версия: [INSTALL.md](INSTALL.md).
-
-## 1. Залить репозиторий на GitHub
-
-1. github.com -> «+» -> New repository: имя `ad5x-ifs-assist`, Public,
-   галочку «Add a README» НЕ ставить -> Create.
-2. Add file -> Upload files -> перетащить все файлы плагина -> Commit.
-3. Кнопка Code -> Codespaces -> Create codespace -> в терминале:
-
-       chmod +x install.sh uninstall.sh update.sh
-       git add -A && git commit -m "exec rights" && git push
-
-   Закрыть Codespace. Без этого шага Z-Mod не запустит установку
-   (Permission denied).
-
 ## 2. Настроить принтер
 
 1. Открой `mod_data/user.moonraker.conf` (Fluidd: настройки -> Config
