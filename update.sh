@@ -1,16 +1,10 @@
 #!/bin/bash
-# ad5x-ifs-assist - обновление
-CONFIG_DIR="/root/printer_data/config"
-PLUGIN_DIR="$CONFIG_DIR/mod_data/plugins/ad5x-ifs-assist"
-CFG_NAME="ad5x-ifs-assist.cfg"
+# ad5x-ifs-assist: обновление. install.sh идемпотентен — конфиги не замусорятся.
 
-# 1. Скопировать свежий cfg в корень конфигов
-cp "$PLUGIN_DIR/$CFG_NAME" "$CONFIG_DIR/$CFG_NAME" || exit 1
+set -e
+DIR="$(cd "$(dirname "$0")" && pwd)"
 
-# 2. Убедиться, что printer.cfg включает плагин (если ставится с нуля)
-if ! grep -q "\[include ${CFG_NAME}\]" "$CONFIG_DIR/printer.cfg"; then
-    echo "\[include ${CFG_NAME}\]" >> "$CONFIG_DIR/printer.cfg"
-    echo "Added include to printer.cfg"
-fi
+echo "=== ad5x-ifs-assist: обновление ==="
+git -C "$DIR" pull --ff-only || echo "ПРЕДУПРЕЖДЕНИЕ: git pull не удался, продолжаю с локальными файлами"
 
-echo "Update complete. Run RESTART in Fluidd to apply."
+"$DIR/install.sh"
