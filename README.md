@@ -75,10 +75,18 @@ In OrcaSlicer open the TPU filament profile (Filament Settings) and set:
 - Filament start G-code: `IFS_ASSIST_START`
 - Filament end G-code: `IFS_ASSIST_STOP`
 
-Nothing else needs changing in the slicer: leave the machine start and
-end G-code untouched. When printing regular plastic the assist never
-starts; in multi-color printing it starts and stops automatically on
+Do not touch the machine start and end G-code for the assist's sake.
+When printing regular plastic the assist never starts; in multi-color printing it starts and stops automatically on
 every entry to / exit from the TPU slot.
+
+If the profile uses a modified filament-change G-code (a
+Bambufy/Nopoop-like template), it usually starts with `M204 S9000`:
+an acceleration of 9000 mm/s2 for the whole change procedure so it
+does not crawl at the TPU profile's low acceleration. At the end of
+the template the acceleration is restored
+(`M204 S[default_acceleration]` / `M204 S[initial_layer_acceleration]`).
+The assist does not need this line and its logic does not depend on
+it — it only speeds up the change itself.
 
 If you print TPU not through the IFS (spool straight into the
 extruder) — run `IFS_ASSIST_STOP` before such prints.

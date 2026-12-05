@@ -71,8 +71,9 @@ A full "wipe and reinstall" cycle using only the web UI:
 
 ## 2. Slicer setup (OrcaSlicer)
 
-The plugin does not depend on slicing — no changes to machine start
-G-code or anything else in the slicer. Only the following is required:
+The assist needs nothing in the machine templates — no changes to
+machine start G-code are required. Only the following (item 4 is a
+recommendation, not a plugin requirement):
 
 1. **TPU filament profile** (the IFS slot holding TPU):
    - Filament start G-code: `IFS_ASSIST_START`
@@ -88,6 +89,26 @@ G-code or anything else in the slicer. Only the following is required:
 
 3. **Slot selection**: pick the IFS slot in Orca as a regular
    filament. The assist works with the printer's active channel.
+
+4. **Filament change G-code (Change filament G-code)**. If your
+   profile uses a modified change template (Bambufy/Nopoop-like), it
+   starts with `M204 S9000` — an acceleration of 9000 mm/s2 for the
+   whole change procedure (tool change, flush, wipe) so it does not
+   crawl at the TPU profile's low acceleration. At the end of the
+   template the acceleration is restored:
+
+       {if layer_z <= (initial_layer_print_height + 0.001)}
+       M204 S[initial_layer_acceleration]
+       {else}
+       M204 S[default_acceleration]
+       {endif}
+
+   The assist does not need this line and its logic does not depend on
+   it — it only speeds up the change itself. When adapting the
+   template, keep the pair "set at the start — restore at the end".
+   If the template calls the `_NOPOOP`, `_GOTO_TRASH`,
+   `_SBROS_TRASH` macros, they must exist on the printer (see
+   "Incompatibilities").
 
 If you print NOT through the IFS (spool straight into the extruder) —
 run `IFS_ASSIST_STOP` before such prints, otherwise the channel stays
