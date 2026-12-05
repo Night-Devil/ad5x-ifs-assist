@@ -111,27 +111,69 @@
 
 | Симптом | Лечение |
 |---|---|
-| ENABLE_PLUGIN: «Плагин не найден в файлах moonraker.conf...» | Блок `[update_manager ad5x-ifs-assist]` не добавлен в `user.moonraker.conf` (раздел 1, шаг 2) или принтер не перезагружался после добавления |
-| ENABLE_PLUGIN: не найден репозиторий | Репозиторий должен быть Public, URL без опечаток; либо кнопка «Восстановить» в «Обновлениях», либо вручную по SSH (раздел 1, шаг 5б) |
+| ENABLE_PLUGIN: не найден репозиторий | Репозиторий должен быть Public, URL без опечаток; либо установи вручную по SSH (раздел 1, шаг 5) |
 | «Основной файл плагина не найден» | В репозитории нет файла `ad5x-ifs-assist.cfg` или он без последнего коммита — сделай git pull / переустанови |
 | Макросов нет | Проверь `[include ad5x-ifs-assist.cfg]` в printer.cfg, потом RESTART |
-| После обновления плагина изменения не применились | Сделай RESTART (или FIRMWARE_RESTART) во Fluidd — cfg перечитывается только при перезапуске |
 | Конфликт с Bambufy/lessWaste/Nopoop | Плагины смены цвета и ассист несовместимы — выбери одно |
 
 ## Удаление
 
-1. В консоли: `DISABLE_PLUGIN name=ad5x-ifs-assist`
-2. Удали папку `mod_data/plugins/ad5x-ifs-assist` (Fluidd или SSH).
-3. Блок `[update_manager ad5x-ifs-assist]` из `user.moonraker.conf`:
-   - **убери**, если плагин больше не понадобится;
-   - **оставь**, если планируешь ставить обратно — тогда
-     переустановка сведётся к «Восстановить» + `ENABLE_PLUGIN`.
+### Без SSH (через Fluidd)
+
+1. В консоли Fluidd: `DISABLE_PLUGIN name=ad5x-ifs-assist`
+2. Config Files -> `mod_data/plugins/` -> удали папку
+   `ad5x-ifs-assist`.
+3. Убери блок `[update_manager ad5x-ifs-assist]` из
+   `mod_data/user.moonraker.conf`. Если планируешь ставить плагин
+   обратно — блок можно оставить, тогда переустановка сведётся к
+   `ENABLE_PLUGIN` (см. «Переустановка»).
 4. Перезагрузи принтер.
 
-## Для автора плагина
+### По SSH
+
+1. Отключи плагин — в консоли Fluidd:
+
+       DISABLE_PLUGIN name=ad5x-ifs-assist
+
+   или по SSH изнутри Z-Mod:
+
+       chroot /usr/data/.mod/.zmod/ sh -c "export SCRIPT_ARGS='name=ad5x-ifs-assist'; ENABLE_PLUGIN name=ad5x-ifs-assist --disable 2>/dev/null || true"
+
+   Если команда disable внутри chroot недоступна — просто выполни
+   `DISABLE_PLUGIN` в консоли Fluidd (это штатный путь) и продолжай
+   по SSH с шага 2.
+
+2. Удали папку плагина и следы cfg. Пути продублированы, потому что
+   часть каталогов доступна и через Z-Mod chroot, и напрямую из
+   `/usr/data`:
+
+       rm -rf /usr/data/config/mod_data/plugins/ad5x-ifs-assist
+       rm -f  /usr/data/config/ad5x-ifs-assist.cfg
+       rm -rf /usr/data/.mod/.zmod/opt/config/mod_data/plugins/ad5x-ifs-assist
+       rm -f  /usr/data/.mod/.zmod/opt/config/ad5x-ifs-assist.cfg
+
+3. Убери include из `printer.cfg` и проверь, что следов не осталось:
+
+       sed -i '/\[include ad5x-ifs-assist\.cfg\]/d' /usr/data/config/printer.cfg
+       grep -ri "ifs-assist\|ifs_assist" /usr/data/config --include="*.cfg" --include="*.conf" 2>/dev/null
+
+   Последняя команда должна вернуть пусто (или только твой блок
+   `[update_manager ...]`, если оставляешь его для переустановки).
+
+4. Убери блок `[update_manager ad5x-ifs-assist]` из
+   `mod_data/user.moonraker.conf` вручную (редактором или во Fluidd),
+   если не планируешь переустановку.
+5. Перезагрузи принтер:
+
+       reboot
+
+6. Проверка: `IFS_ASSIST_VARS` в консоли Fluidd отвечает
+   «Unknown command» — макросы удалены вместе с конфигом плагина.
+
+## Для автора
 
 - У скриптов `install.sh`, `update.sh`, `uninstall.sh` в репозитории
-  должен быть бит исполнения
-  (`git update-index --chmod=+x install.sh update.sh uninstall.sh`).
-- Имя конфига едино во всех скриптах: `ad5x-ifs-assist.cfg` (через
-  дефис, как папка плагина). Не переименовывать.
+  должен стоять бит исполнения: `git update-index --chmod=+x *.sh`.
+- Имя конфига единое во всех скриптах: `ad5x-ifs-assist.cfg`
+  (через дефисы). Не переименовывать — Z-Mod и скрипты ищут его по
+  точному имени.

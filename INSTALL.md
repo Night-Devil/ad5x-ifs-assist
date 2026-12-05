@@ -95,41 +95,77 @@ clamped.
 
 ## 3. Checks before the first real print
 
-1. `IFS_ASSIST_START` while idle -> a console message, the tick is
+1. `IFS_ASSIST_START` while idle -> console message, the tick is
    silent.
-2. A short single-color TPU print -> nudges only during printing, the
-   head does not stutter.
+2. A short single-color TPU print -> nudges only while printing, no
+   head stutter.
 3. A model with retractions -> no feed errors.
 4. Make sure the `IFS_F10`/`F24`/`F39` macros in your Z-Mod build
    accept the `PRUTOK`, `LEN`, `SPEED`, `WAIT` parameters (the macro
-   list and parameters are visible in Fluidd).
+   list and their parameters are visible in Fluidd).
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| ENABLE_PLUGIN: «Плагин не найден в файлах moonraker.conf...» | The `[update_manager ad5x-ifs-assist]` block is missing from `user.moonraker.conf` (section 1, step 2) or the printer was not rebooted after adding it |
-| ENABLE_PLUGIN: repository not found | The repository must be Public, URL free of typos; otherwise use the Restore button in Updates, or install via SSH (section 1, step 5b) |
-| «Основной файл плагина не найден» | The repository lacks `ad5x-ifs-assist.cfg` or is behind the latest commit — git pull / reinstall |
-| Macros missing | Check `[include ad5x-ifs-assist.cfg]` in printer.cfg, then RESTART |
-| Plugin changes not applied after update | Run RESTART (or FIRMWARE_RESTART) in Fluidd — the cfg is only re-read on restart |
-| Conflict with Bambufy/lessWaste/Nopoop | Color-change plugins and the assist are incompatible — pick one |
+| ENABLE_PLUGIN: repository not found | The repository must be Public, URL without typos; or install manually via SSH (section 1, step 5) |
+| "Main plugin file not found" | The repository lacks `ad5x-ifs-assist.cfg` or the last commit is missing — git pull / reinstall |
+| No macros | Check `[include ad5x-ifs-assist.cfg]` in printer.cfg, then RESTART |
+| Conflict with Bambufy/lessWaste/Nopoop | Color-change plugins and the assist are incompatible — choose one |
 
 ## Uninstalling
 
-1. In the console: `DISABLE_PLUGIN name=ad5x-ifs-assist`
-2. Delete the `mod_data/plugins/ad5x-ifs-assist` folder (Fluidd or SSH).
-3. The `[update_manager ad5x-ifs-assist]` block in
-   `user.moonraker.conf`:
-   - **remove** it if the plugin will not be needed again;
-   - **keep** it if you plan to reinstall — then reinstalling boils
-     down to "Restore" + `ENABLE_PLUGIN`.
+### Without SSH (via Fluidd)
+
+1. In the Fluidd console: `DISABLE_PLUGIN name=ad5x-ifs-assist`
+2. Config Files -> `mod_data/plugins/` -> delete the `ad5x-ifs-assist`
+   folder.
+3. Remove the `[update_manager ad5x-ifs-assist]` block from
+   `mod_data/user.moonraker.conf`. If you plan to reinstall the plugin,
+   you may keep the block — then reinstalling comes down to
+   `ENABLE_PLUGIN` (see "Reinstalling").
 4. Reboot the printer.
 
-## For the plugin author
+### Via SSH
 
-- `install.sh`, `update.sh`, `uninstall.sh` must carry the executable
-  bit in the repository
-  (`git update-index --chmod=+x install.sh update.sh uninstall.sh`).
-- The config name is uniform across all scripts: `ad5x-ifs-assist.cfg`
-  (with hyphens, matching the plugin folder). Do not rename.
+1. Disable the plugin — in the Fluidd console:
+
+       DISABLE_PLUGIN name=ad5x-ifs-assist
+
+   (the web console is the standard path; continue via SSH from step 2).
+
+2. Delete the plugin folder and cfg leftovers. Paths are duplicated
+   because some directories are visible both through the Z-Mod chroot
+   and directly under `/usr/data`:
+
+       rm -rf /usr/data/config/mod_data/plugins/ad5x-ifs-assist
+       rm -f  /usr/data/config/ad5x-ifs-assist.cfg
+       rm -rf /usr/data/.mod/.zmod/opt/config/mod_data/plugins/ad5x-ifs-assist
+       rm -f  /usr/data/.mod/.zmod/opt/config/ad5x-ifs-assist.cfg
+
+3. Remove the include from `printer.cfg` and verify nothing is left:
+
+       sed -i '/\[include ad5x-ifs-assist\.cfg\]/d' /usr/data/config/printer.cfg
+       grep -ri "ifs-assist\|ifs_assist" /usr/data/config --include="*.cfg" --include="*.conf" 2>/dev/null
+
+   The last command must return nothing (or only your
+   `[update_manager ...]` block, if you keep it for reinstalling).
+
+4. Remove the `[update_manager ad5x-ifs-assist]` block from
+   `mod_data/user.moonraker.conf` manually (editor or Fluidd) if you
+   are not planning a reinstall.
+5. Reboot the printer:
+
+       reboot
+
+6. Check: `IFS_ASSIST_VARS` in the Fluidd console replies
+   "Unknown command" — the macros are gone along with the plugin config.
+
+## For the author
+
+- The scripts `install.sh`, `update.sh`, `uninstall.sh` must have the
+  executable bit set in the repository:
+  `git update-index --chmod=+x *.sh`.
+- The config name is the same in all scripts: `ad5x-ifs-assist.cfg`
+  (with hyphens). Do not rename it — Z-Mod and the scripts look it up
+  by exact name.

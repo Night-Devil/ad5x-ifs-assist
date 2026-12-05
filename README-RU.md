@@ -110,9 +110,26 @@ INSTALL-RU.md.
 
 ## Удаление
 
+Полная инструкция: [INSTALL-RU.md](INSTALL-RU.md), раздел «Удаление»
+(есть варианты и без SSH, и по SSH).
+
+Кратко без SSH:
+
 1. В консоли: `DISABLE_PLUGIN name=ad5x-ifs-assist`
 2. Удалить папку `mod_data/plugins/ad5x-ifs-assist`.
-3. Блок `[update_manager ad5x-ifs-assist]` из
-   `mod_data/user.moonraker.conf` — убрать навсегда или оставить для
-   будущей переустановки (см. INSTALL-RU.md).
+3. Убрать секцию `[update_manager ad5x-ifs-assist]` из
+   `mod_data/user.moonraker.conf` (если не планируешь переустановку).
 4. Перезагрузить принтер.
+
+Кратко по SSH:
+
+```
+DISABLE_PLUGIN name=ad5x-ifs-assist   # в консоли Fluidd
+rm -rf /usr/data/config/mod_data/plugins/ad5x-ifs-assist
+rm -f  /usr/data/config/ad5x-ifs-assist.cfg
+rm -rf /usr/data/.mod/.zmod/opt/config/mod_data/plugins/ad5x-ifs-assist
+rm -f  /usr/data/.mod/.zmod/opt/config/ad5x-ifs-assist.cfg
+sed -i '/\[include ad5x-ifs-assist\.cfg\]/d' /usr/data/config/printer.cfg
+reboot
+```
+

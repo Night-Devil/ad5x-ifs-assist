@@ -111,9 +111,26 @@ feed — they cannot be used at the same time, choose one.
 
 ## Uninstalling
 
+Full instructions: [INSTALL.md](INSTALL.md), section "Uninstalling"
+(with and without SSH variants).
+
+Briefly, without SSH:
+
 1. In the console: `DISABLE_PLUGIN name=ad5x-ifs-assist`
 2. Delete the `mod_data/plugins/ad5x-ifs-assist` folder.
-3. The `[update_manager ad5x-ifs-assist]` block in
-   `mod_data/user.moonraker.conf` — remove permanently or keep for a
-   future reinstall (see INSTALL.md).
+3. Remove the `[update_manager ad5x-ifs-assist]` section from
+   `mod_data/user.moonraker.conf` (unless you plan a reinstall).
 4. Reboot the printer.
+
+Briefly, via SSH:
+
+```
+DISABLE_PLUGIN name=ad5x-ifs-assist   # in the Fluidd console
+rm -rf /usr/data/config/mod_data/plugins/ad5x-ifs-assist
+rm -f  /usr/data/config/ad5x-ifs-assist.cfg
+rm -rf /usr/data/.mod/.zmod/opt/config/mod_data/plugins/ad5x-ifs-assist
+rm -f  /usr/data/.mod/.zmod/opt/config/ad5x-ifs-assist.cfg
+sed -i '/\[include ad5x-ifs-assist\.cfg\]/d' /usr/data/config/printer.cfg
+reboot
+```
+
