@@ -4,21 +4,6 @@
 > hardware. Install and use at your own risk. The author is not
 > responsible for any damage to your printer, ruined filament or any
 > other consequences. Russian version: [INSTALL-RU.md](INSTALL-RU.md).
-
-## 1. Create the GitHub repository
-
-1. github.com -> "+" -> New repository: name `ad5x-ifs-assist`, Public,
-   do NOT check "Add a README" -> Create.
-2. Add file -> Upload files -> drag all plugin files -> Commit.
-3. Green Code button -> Codespaces -> Create codespace -> in the
-   terminal:
-
-       chmod +x install.sh uninstall.sh update.sh
-       git add -A && git commit -m "exec rights" && git push
-
-   Close the Codespace. Without this step Z-Mod will not run the
-   installation (Permission denied).
-
 ## 2. Set up the printer
 
 1. Open `mod_data/user.moonraker.conf` (Fluidd: settings -> Config
