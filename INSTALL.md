@@ -21,9 +21,21 @@
 
 3. Reboot the printer.
 4. In the console: `ENABLE_PLUGIN name=ad5x-ifs-assist`
-5. Check: the macro list now contains `IFS_ASSIST_START` and
+
+5. If `ENABLE_PLUGIN` fails (repository not found, path does not
+   exist, etc.) - install the plugin manually via SSH to the printer:
+
+       chroot /usr/data/.mod/.zmod/
+       cd /opt/config/mod_data/plugins/
+       git clone https://github.com/Night-Devil/ad5x-ifs-assist.git
+       exit
+
+   Then run `ENABLE_PLUGIN name=ad5x-ifs-assist` again (it registers
+   the plugin and runs `install.sh`) and reboot the printer.
+
+6. Check: the macro list now contains `IFS_ASSIST_START` and
    `IFS_ASSIST_STOP`.
-6. Load TPU into an IFS slot the normal way, then run
+7. Load TPU into an IFS slot the normal way, then run
    `IFS_ASSIST_START` - the channel clamps and a message appears in
    the console. Done.
 
@@ -66,12 +78,13 @@ stays clamped.
 
 | Symptom | Fix |
 |---|---|
-| ENABLE_PLUGIN: repository not found | Repository must be Public, no typos in the URL |
-| Permission denied during install | `install.sh`/`update.sh` in the repo lack the exec bit - author: `git update-index --chmod=+x install.sh update.sh`, then push |
+| ENABLE_PLUGIN: repository not found | Repository must be Public, no typos in the URL; or install manually via SSH (section 1, step 5) |
+| "Main plugin file not found" | `ad5x-ifs-assist.cfg` is missing in the repo or the clone is stale - do git pull / reinstall |
 | Macros missing | Check `[include ad5x-ifs-assist.cfg]` in printer.cfg, then RESTART |
 | Conflict with Bambufy/lessWaste/Nopoop | Color-change plugins and the assist are incompatible - pick one |
 
 ## Uninstall
 
-`DISABLE_PLUGIN name=ad5x-ifs-assist` -> remove the block from
-`user.moonraker.conf` -> reboot the printer.
+`DISABLE_PLUGIN name=ad5x-ifs-assist` -> delete the folder
+`mod_data/plugins/ad5x-ifs-assist` (if installed manually via SSH) ->
+remove the block from `user.moonraker.conf` -> reboot the printer.
