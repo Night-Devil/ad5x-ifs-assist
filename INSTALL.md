@@ -4,7 +4,8 @@
 > hardware. Install and use at your own risk. The author is not
 > responsible for any damage to your printer, ruined filament or any
 > other consequences. Russian version: [INSTALL-RU.md](INSTALL-RU.md).
-## 2. Set up the printer
+
+## 1. Set up the printer
 
 1. Open `mod_data/user.moonraker.conf` (Fluidd: settings -> Config
    Files, or via SSH).
@@ -26,10 +27,7 @@
    `IFS_ASSIST_START` - the channel clamps and a message appears in
    the console. Done.
 
-Nothing needs to be started from the slicer: the plugin activates
-itself at print start and stops after the print (see section 3).
-
-## 3. Slicer setup (OrcaSlicer)
+## 2. Slicer setup (OrcaSlicer)
 
 The plugin does not depend on slicing - do not change the machine
 start/end G-code and do not add anything else to the slicer.
@@ -54,7 +52,7 @@ If you print NOT through the IFS (spool directly in the extruder) -
 run `IFS_ASSIST_STOP` before such a print, otherwise the channel
 stays clamped.
 
-## 4. Checks before the first real print
+## 3. Checks before the first real print
 
 1. `IFS_ASSIST_START` in idle -> console message, the tick is silent.
 2. Short single-color TPU print -> pushes only during printing, the
@@ -69,8 +67,8 @@ stays clamped.
 | Symptom | Fix |
 |---|---|
 | ENABLE_PLUGIN: repository not found | Repository must be Public, no typos in the URL |
-| Permission denied during install | Step 3 of section 1 (chmod) not done |
-| Macros missing | Check `[include ad5x_ifs_assist.cfg]` in printer.cfg, then RESTART |
+| Permission denied during install | `install.sh`/`update.sh` in the repo lack the exec bit - author: `git update-index --chmod=+x install.sh update.sh`, then push |
+| Macros missing | Check `[include ad5x-ifs-assist.cfg]` in printer.cfg, then RESTART |
 | Conflict with Bambufy/lessWaste/Nopoop | Color-change plugins and the assist are incompatible - pick one |
 
 ## Uninstall
